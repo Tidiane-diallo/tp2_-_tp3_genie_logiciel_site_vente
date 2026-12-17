@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Le service de paiement confirme le remboursement (partiel ou total) : état « Effectué ». -->
+<RetourProcessus xmlns="http://ComptoirBoreal.Retour">
+  <NumeroCommande>NUMERO</NumeroCommande>
+  <Type>RemboursementEffectue</Type>
+</RetourProcessus>

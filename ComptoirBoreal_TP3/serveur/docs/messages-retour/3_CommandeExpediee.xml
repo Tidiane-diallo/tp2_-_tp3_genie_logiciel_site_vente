@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Le transporteur fournit le numéro de suivi et la date prévue (affichés dans P13). -->
+<RetourProcessus xmlns="http://ComptoirBoreal.Retour">
+  <NumeroCommande>NUMERO</NumeroCommande>
+  <Type>CommandeExpediee</Type>
+  <NumeroSuivi>PUR7745 1209 3381</NumeroSuivi>
+  <DateLivraisonPrevue>2026-12-23</DateLivraisonPrevue>
+</RetourProcessus>

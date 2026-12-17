@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- L'entrepôt signale que la montre (produit 2) ne peut pas être fournie.
+     La commande passe en « Action requise » : le client choisit livraison partielle ou annulation (P14). -->
+<RetourProcessus xmlns="http://ComptoirBoreal.Retour">
+  <NumeroCommande>NUMERO</NumeroCommande>
+  <Type>ProduitsIndisponibles</Type>
+  <ProduitsIndisponibles>
+    <ProduitId>2</ProduitId>
+  </ProduitsIndisponibles>
+</RetourProcessus>

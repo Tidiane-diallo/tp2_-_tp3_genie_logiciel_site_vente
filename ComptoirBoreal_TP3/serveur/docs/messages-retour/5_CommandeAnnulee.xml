@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Délai de réponse de 24 h dépassé (minuterie du processus) : annulation et remboursement total. -->
+<RetourProcessus xmlns="http://ComptoirBoreal.Retour">
+  <NumeroCommande>NUMERO</NumeroCommande>
+  <Type>CommandeAnnulee</Type>
+  <Motif>Délai de réponse dépassé, annulation et remboursement total</Motif>
+</RetourProcessus>

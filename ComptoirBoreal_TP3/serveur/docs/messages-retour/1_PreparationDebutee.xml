@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Remplacez NUMERO par le numéro de la commande (ex. CB-261217-A1B2C3), puis copiez ce fichier
+     dans ComptoirBoreal.WebAPI\integration\retours. Le serveur l'applique en 2 secondes environ. -->
+<RetourProcessus xmlns="http://ComptoirBoreal.Retour">
+  <NumeroCommande>NUMERO</NumeroCommande>
+  <Type>PreparationDebutee</Type>
+</RetourProcessus>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La commande passe à « Livrée » et apparaît dans l'historique (P15). -->
+<RetourProcessus xmlns="http://ComptoirBoreal.Retour">
+  <NumeroCommande>NUMERO</NumeroCommande>
+  <Type>CommandeLivree</Type>
+</RetourProcessus>
