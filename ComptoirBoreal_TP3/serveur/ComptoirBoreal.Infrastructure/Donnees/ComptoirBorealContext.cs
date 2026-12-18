@@ -10,7 +10,7 @@ namespace ComptoirBoreal.Infrastructure.Donnees
     public class ComptoirBorealContext : DbContext
     {
         public const string ChaineParDefaut =
-            @"Server=.;Database=ComptoirBorealDB;Trusted_Connection=True;";
+                       @"Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=ComptoirBorealDB;Integrated Security=True;TrustServerCertificate=True;";
 
         public DbSet<Client> Clients { get; set; }
         public DbSet<Adresse> Adresses { get; set; }

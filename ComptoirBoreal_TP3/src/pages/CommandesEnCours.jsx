@@ -7,7 +7,7 @@ import useTitre from '../hooks/useTitre';
 import Alerte from '../components/Alerte';
 import { BadgeEtat } from '../components/BadgeEtat';
 import { useCommandesEnCours } from '../hooks/useCommandes';
-import { montant, date } from '../utils/format';
+import { montant, dateInstant } from '../utils/format';
 
 export function TableauCommandes({ commandes, colonneRemboursement = false }) {
   return (
@@ -23,7 +23,7 @@ export function TableauCommandes({ commandes, colonneRemboursement = false }) {
         {commandes.map((c) => (
           <tr key={c.numero} className={c.actionRequise ? 'ligne--action' : ''}>
             <td><strong>{c.numero}</strong></td>
-            <td data-libelle="Date">{date(c.date)}</td>
+            <td data-libelle="Date">{dateInstant(c.date)}</td>
             <td className="num" data-libelle="Montant">{montant(c.montantTotal)}</td>
             <td data-libelle="État"><BadgeEtat etat={c.etat} />{c.actionRequise && <span className="badge badge--action">Action requise</span>}</td>
             {colonneRemboursement && <td data-libelle="Remboursement">{c.remboursement ? montant(c.remboursement.montant) : '—'}</td>}

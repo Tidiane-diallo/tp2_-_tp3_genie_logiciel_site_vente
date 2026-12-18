@@ -24,6 +24,21 @@ const MESSAGES = {
   503: 'Un service externe est momentanément indisponible.',
 };
 
+// Messages techniques produits par ASP.NET Core (liaison de modèle, JSON) : jamais affichés tels quels.
+const MESSAGE_TECHNIQUE = /^(The |A value|A non-empty|'.*' is not|The JSON value|Unexpected|One or more)/i;
+
+/** Message en français pour une réponse d'erreur (les erreurs de validation brutes du serveur sont traduites). */
+export const messageErreur = (json, statut) => {
+  const detail = json?.detail;
+  if (detail && !MESSAGE_TECHNIQUE.test(detail)) return detail;
+  if (statut === 400) {
+    const champs = Object.keys(json?.details ?? json?.errors ?? {}).join(' ').toLowerCase();
+    if (champs.includes('mode')) return 'Mode de livraison invalide.';
+    if (champs.includes('adresse')) return 'Adresse de livraison invalide.';
+  }
+  return MESSAGES[statut] ?? 'Une erreur inattendue est survenue.';
+};
+
 // La session (SessionContexte) fournit le jeton et la réaction à un jeton expiré.
 let lireJeton = () => null;
 let surNonAutorise = () => {};
@@ -58,7 +73,7 @@ export async function appeler(methode, chemin, corps) {
     if (reponse.status === 401 && jeton) surNonAutorise();
     throw new ApiErreur(
       json?.code ?? `Http${reponse.status}`,
-      json?.detail ?? MESSAGES[reponse.status] ?? 'Une erreur inattendue est survenue.',
+      messageErreur(json, reponse.status),
       json?.details ?? null,
       reponse.status,
     );

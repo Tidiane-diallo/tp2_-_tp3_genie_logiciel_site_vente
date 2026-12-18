@@ -9,7 +9,7 @@ import ResumeMontants from '../components/ResumeMontants';
 import { useCommande } from '../hooks/useCommandes';
 import Icone from '../components/Icone';
 import useTitre from '../hooks/useTitre';
-import { montant, date, libellesEtat } from '../utils/format';
+import { montant, date, dateInstant, libellesEtat } from '../utils/format';
 
 const PROGRESSION = ['Confirmee', 'EnPreparation', 'Expediee', 'Livree'];
 const TERMINEES = ['Livree', 'Annulee'];
@@ -46,11 +46,11 @@ export default function DetailCommande() {
               <h1>Commande {c.numero}</h1>
               <BadgeEtat etat={c.etat} />
             </div>
-            <p className="intro">Passée le {date(c.date)}</p>
+            <p className="intro">Passée le {dateInstant(c.date)}</p>
 
             {c.actionRequise && (
               <Alerte type="avertissement" titre="Votre choix est requis">
-                Un ou plusieurs produits ne peuvent pas être fournis. Sans réponse avant le {date(c.dateLimiteReponse)},
+                Un ou plusieurs produits ne peuvent pas être fournis. Sans réponse avant le {dateInstant(c.dateLimiteReponse)},
                 la commande sera annulée et entièrement remboursée.{' '}
                 <Link to={`/commandes/${c.numero}/indisponibles`} className="btn btn--primaire btn--petit">Indiquer mon choix</Link>
               </Alerte>

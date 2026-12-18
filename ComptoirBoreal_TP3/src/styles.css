@@ -235,6 +235,7 @@ img { max-width: 100%; display: block; }
 .fiche__garanties strong { color: var(--texte); font-weight: 600; }
 
 /* ---------- Sélecteur de quantité ---------- */
+.quantite-bloc { display: inline-flex; flex-direction: column; align-items: flex-start; gap: .25rem; max-width: 14rem; }
 .quantite { display: inline-flex; align-items: stretch; border: 1px solid var(--bordure-forte); border-radius: 999px; background: var(--surface); overflow: hidden; }
 .quantite button { width: 36px; border: 0; background: transparent; color: var(--foret); cursor: pointer; display: grid; place-items: center; }
 .quantite button:hover:not(:disabled) { background: var(--surface-alt); }

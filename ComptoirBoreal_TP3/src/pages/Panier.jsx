@@ -7,14 +7,34 @@ import EtapesCommande from '../components/EtapesCommande';
 import Quantite from '../components/Quantite';
 import Icone from '../components/Icone';
 import { usePanier } from '../hooks/usePanier';
+import { useStocks } from '../hooks/useProduits';
+import { useSession } from '../contexte/SessionContexte';
 import useTitre from '../hooks/useTitre';
 import { montant } from '../utils/format';
 
+const QUANTITE_MAX_LIGNE = 99; // limite par ligne imposée par le serveur
+
 export default function Panier() {
   const panier = usePanier();
+  const stocks = useStocks();
+  const { estConnecte } = useSession();
   const { state } = useLocation();
-  const insuffisants = state?.stockInsuffisant ?? [];
   useTitre('Mon panier');
+
+  /** Stock disponible d'un produit (même source que la fiche produit), ou la valeur de repli. */
+  const stockDe = (produitId, repli) =>
+    stocks.donnees?.find((x) => x.id === produitId)?.quantiteDisponible ?? repli;
+
+  // Les articles signalés par le serveur ne restent affichés que tant que leur ligne dépasse encore le stock :
+  // l'alerte disparaît dès que le panier redevient valide.
+  const lignes = panier.donnees?.lignes ?? [];
+  const insuffisants = (state?.stockInsuffisant ?? []).flatMap((x) => {
+    const ligne = lignes.find((l) => l.produitId === x.produitId);
+    const disponible = stockDe(x.produitId, x.quantiteDisponible);
+    return ligne && ligne.quantite > disponible
+      ? [{ ...x, quantiteDemandee: ligne.quantite, quantiteDisponible: disponible }]
+      : [];
+  });
 
   // Les erreurs sont exposées par le ViewModel (panier.operation.erreur) : rien à faire ici.
   const action = (appel) => appel().catch(() => {});
@@ -58,6 +78,8 @@ export default function Panier() {
                 <tbody>
                   {p.lignes.map((l) => {
                     const manque = insuffisants.find((x) => x.produitId === l.produitId);
+                    const stock = stockDe(l.produitId, QUANTITE_MAX_LIGNE);
+                    const max = Math.max(1, Math.min(QUANTITE_MAX_LIGNE, stock));
                     return (
                       <tr key={l.produitId} className={manque ? 'ligne--alerte' : ''}>
                         <td className="tableau__produit">
@@ -69,8 +91,9 @@ export default function Panier() {
                         </td>
                         <td className="num" data-libelle="Prix unitaire">{montant(l.prixUnitaire)}</td>
                         <td data-libelle="Quantité">
-                          {/* La clé inclut la quantité : le sélecteur reprend la valeur confirmée par le serveur. */}
-                          <Quantite key={`${l.produitId}-${l.quantite}`} valeur={l.quantite} max={99} libelle={l.nom}
+                          {/* La clé inclut la quantité et le stock : le sélecteur reprend la valeur confirmée par le serveur. */}
+                          <Quantite key={`${l.produitId}-${l.quantite}-${max}`} id={`qte-${l.produitId}`}
+                            valeur={l.quantite} max={max} libelle={l.nom}
                             onChange={(n) => action(() => panier.modifierQuantite(l.produitId, n))} />
                         </td>
                         <td className="num" data-libelle="Sous-total"><strong>{montant(l.sousTotal)}</strong></td>
@@ -98,7 +121,9 @@ export default function Panier() {
                 libelleTotal="Total avant livraison" />
               <p className="petit">Les frais de livraison (standard 8 $ ou express 15 $) s’ajoutent à l’étape suivante.</p>
               <Link to="/commande/livraison" className="btn btn--primaire btn--bloc btn--grand">Passer la commande</Link>
-              <p className="resume__note"><Icone nom="cadenas" taille={16} /> Connexion requise pour commander. Votre panier est conservé.</p>
+              {!estConnecte && (
+                <p className="resume__note"><Icone nom="cadenas" taille={16} /> Connexion requise pour commander. Votre panier est conservé.</p>
+              )}
             </aside>
           </div>
         )}

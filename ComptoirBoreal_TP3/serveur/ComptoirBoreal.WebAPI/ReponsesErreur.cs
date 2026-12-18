@@ -68,11 +68,36 @@ namespace ComptoirBoreal.WebAPI
         {
             var erreurs = contexte.ModelState
                 .Where(e => e.Value.Errors.Count > 0)
-                .ToDictionary(e => e.Key, e => e.Value.Errors.Select(x => x.ErrorMessage).ToArray());
-            var premier = erreurs.Values.SelectMany(x => x).FirstOrDefault(m => !string.IsNullOrWhiteSpace(m))
+                .ToDictionary(e => e.Key, e => e.Value.Errors.Select(x => MessageFrancais(e.Key, x.ErrorMessage)).ToArray());
+            // Une valeur de mode invalide (ex. ?mode=Gratuit) est signalée en priorité, avec un message clair.
+            var premier = erreurs.Where(e => EstChampMode(e.Key)).SelectMany(e => e.Value).FirstOrDefault()
+                ?? erreurs.Values.SelectMany(x => x).FirstOrDefault(m => !string.IsNullOrWhiteSpace(m))
                 ?? "Certains champs sont invalides.";
             var probleme = Creer(400, "SaisieInvalide", premier, erreurs, contexte.HttpContext.TraceIdentifier);
             return new ObjectResult(probleme) { StatusCode = 400, ContentTypes = { "application/problem+json" } };
+        }
+
+        private static bool EstChampMode(string cle) =>
+            cle != null && (cle.Equals("mode", StringComparison.OrdinalIgnoreCase)
+                || cle.EndsWith("modeLivraison", StringComparison.OrdinalIgnoreCase));
+
+        /// <summary>
+        /// Les messages de liaison de modèle d'ASP.NET Core (« The value 'Gratuit' is not valid. »,
+        /// erreurs de conversion JSON…) sont en anglais : ils sont remplacés par un message en français.
+        /// Les messages des annotations des DTO, déjà en français, sont conservés.
+        /// </summary>
+        public static string MessageFrancais(string cle, string message)
+        {
+            if (EstChampMode(cle))
+                return "Mode de livraison invalide.";
+            var technique = string.IsNullOrWhiteSpace(message)
+                || message.StartsWith("The ", StringComparison.Ordinal)
+                || message.StartsWith("A ", StringComparison.Ordinal)
+                || message.StartsWith("'", StringComparison.Ordinal);
+            if (!technique)
+                return message;
+            var champ = string.IsNullOrWhiteSpace(cle) ? null : cle.TrimStart('$', '.');
+            return champ == null ? "Certains champs sont invalides." : $"La valeur du champ « {champ} » est invalide.";
         }
     }
 }

@@ -14,6 +14,7 @@ import * as commandeService from '../services/commandeService';
 import useTitre from '../hooks/useTitre';
 import Icone from '../components/Icone';
 import { montant } from '../utils/format';
+import { estCodePostalValide } from '../utils/validation';
 
 export default function Livraison() {
   const adresses = useAdresses();
@@ -21,6 +22,7 @@ export default function Livraison() {
   const [choixAdresse, setAdresseId] = useState(null);
   const [mode, setMode] = useState('Standard');
   const [erreur, setErreur] = useState(null);
+  const [erreursAdresse, setErreursAdresse] = useState({});
   const principale = adresses.donnees?.find((a) => a.estPrincipale) ?? adresses.donnees?.[0];
   // Par défaut : l'adresse principale. Les montants ne dépendent pas de l'adresse.
   const adresseId = choixAdresse ?? (principale ? String(principale.id) : null);
@@ -31,14 +33,21 @@ export default function Livraison() {
 
   const continuer = async (e) => {
     e.preventDefault();
-    setVerification(true); setErreur(null);
+    setErreur(null); setErreursAdresse({});
+    const nouvelle = adresseId === 'nouvelle' ? lireAdresse(e.target, 'cmd') : null;
+    if (nouvelle && !estCodePostalValide(nouvelle.codePostal)) {
+      setErreursAdresse({ codePostal: 'Code postal invalide. Format attendu : A1A 1A1.' });
+      e.target.elements['cmd-cp']?.focus();
+      return;
+    }
+    setVerification(true);
     try {
-      let id = adresseId;
-      if (adresseId === 'nouvelle') {
-        // Une nouvelle adresse saisie est ajoutée au carnet du client, puis utilisée pour la commande.
-        id = (await clientService.ajouterAdresse(lireAdresse(e.target, 'cmd'))).id;
-      }
       await commandeService.verifierStock();   // 5.3 : le serveur vérifie les quantités avant le paiement
+      let id = adresseId;
+      if (nouvelle) {
+        // L'adresse n'est ajoutée au carnet qu'une fois l'étape entièrement validée (stock vérifié).
+        id = (await clientService.ajouterAdresse(nouvelle)).id;
+      }
       naviguer(`/commande/recapitulatif?mode=${mode}&adresse=${id}`);
     } catch (err) {
       if (err.code === 'StockInsuffisant') naviguer('/panier', { state: { stockInsuffisant: err.details } });
@@ -73,7 +82,7 @@ export default function Livraison() {
                   </label>
                   {adresseId === 'nouvelle' && (
                     <div className="sous-formulaire">
-                      <FormulaireAdresse prefixe="cmd" />
+                      <FormulaireAdresse prefixe="cmd" erreurs={erreursAdresse} />
                       <p className="petit">Cette adresse sera aussi ajoutée à votre carnet d’adresses.</p>
                     </div>
                   )}

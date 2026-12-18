@@ -89,7 +89,8 @@ namespace ComptoirBoreal.Core.Entities
                 ReferencePaiement = paiement.Reference ?? string.Empty,
                 CarteMasquee = paiement.CarteMasquee ?? string.Empty,
             };
-            commande.DateLivraisonPrevue = info.DateLivraisonPrevue(commande.DateCommande);
+            // Le délai se compte à partir du jour local de la boutique (une commande à 22 h, heure de l'Est, reste du jour même).
+            commande.DateLivraisonPrevue = info.DateLivraisonPrevue(FuseauBoutique.VersLocal(commande.DateCommande));
             foreach (var l in panier.Lignes)
                 commande._lignes.Add(new LigneCommande(l.ProduitId, l.NomProduit, l.ImageUrl, l.PrixUnitaire, l.Quantite));
             return commande;
@@ -162,7 +163,7 @@ namespace ComptoirBoreal.Core.Entities
             if (string.IsNullOrWhiteSpace(numeroSuivi))
                 throw new ArgumentException("Le numéro de suivi est obligatoire.");
             NumeroSuivi = numeroSuivi.Trim();
-            DateLivraisonPrevue = dateLivraisonPrevue ?? InfoModeLivraison.DateLivraisonPrevue(DateTime.UtcNow);
+            DateLivraisonPrevue = dateLivraisonPrevue ?? InfoModeLivraison.DateLivraisonPrevue(FuseauBoutique.VersLocal(DateTime.UtcNow));
             Etat = EtatCommande.Expediee;
             Touch();
         }

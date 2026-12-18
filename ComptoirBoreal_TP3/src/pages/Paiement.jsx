@@ -12,6 +12,7 @@ import { usePanier } from '../hooks/usePanier';
 import useTitre from '../hooks/useTitre';
 import Icone from '../components/Icone';
 import { montant } from '../utils/format';
+import { chiffresCarte, validerCarte } from '../utils/validation';
 
 export default function Paiement() {
   const [params] = useSearchParams();
@@ -21,6 +22,7 @@ export default function Paiement() {
   const panier = usePanier();
   const [typeCarte, setTypeCarte] = useState('Credit');
   const [refus, setRefus] = useState(null);
+  const [erreurs, setErreurs] = useState({});
   const [envoi, setEnvoi] = useState(false);
   const naviguer = useNavigate();
   useTitre('Paiement');
@@ -29,17 +31,23 @@ export default function Paiement() {
   const payer = async (e) => {
     e.preventDefault();
     const f = e.target.elements;
-    setEnvoi(true); setRefus(null);
+    const carte = {
+      titulaire: f.titulaire.value.trim(),
+      numero: f.numero.value,
+      expiration: f.expiration.value.trim(),
+      cvc: f.cvc.value.trim(),
+    };
+    // Validation côté client (le service de paiement refait les mêmes contrôles).
+    const invalides = validerCarte(carte);
+    setErreurs(invalides); setRefus(null);
+    const premier = Object.keys(invalides)[0];
+    if (premier) { f[premier].focus(); return; }
+    setEnvoi(true);
     try {
       const confirmation = await paiementService.payer({
         adresseId: Number(adresseId),
         modeLivraison: mode,
-        carte: {
-          titulaire: f.titulaire.value.trim(),
-          numero: f.numero.value,
-          expiration: f.expiration.value.trim(),
-          cvc: f.cvc.value.trim(),
-        },
+        carte: { ...carte, numero: chiffresCarte(carte.numero) },
       });
       panier.recharger(); // le serveur a vidé le panier
       naviguer(`/commande/confirmation/${confirmation.numero}`, { replace: true, state: confirmation });
@@ -76,11 +84,11 @@ export default function Paiement() {
                 </div>
               </fieldset>
               <div className="grille-form">
-                <Champ id="titulaire" libelle="Nom du titulaire" requis autoComplete="cc-name" className="large" />
-                <Champ id="numero" libelle="Numéro de carte" requis inputMode="numeric" autoComplete="cc-number"
+                <Champ id="titulaire" libelle="Nom du titulaire" requis erreur={erreurs.titulaire} autoComplete="cc-name" className="large" />
+                <Champ id="numero" libelle="Numéro de carte" requis erreur={erreurs.numero} inputMode="numeric" autoComplete="cc-number"
                   placeholder="1234 5678 9012 3456" className="large" />
-                <Champ id="expiration" libelle="Date d’expiration" requis placeholder="MM/AA" autoComplete="cc-exp" />
-                <Champ id="cvc" libelle="Code de sécurité" requis inputMode="numeric" placeholder="123" autoComplete="cc-csc"
+                <Champ id="expiration" libelle="Date d’expiration" requis erreur={erreurs.expiration} placeholder="MM/AA" autoComplete="cc-exp" />
+                <Champ id="cvc" libelle="Code de sécurité" requis erreur={erreurs.cvc} maxLength={3} inputMode="numeric" placeholder="123" autoComplete="cc-csc"
                   aide="3 chiffres au dos de la carte." />
               </div>
               <p className="note-securite"><Icone nom="cadenas" taille={18} /> Vos informations de paiement sont transmises de façon sécurisée au service de paiement. Elles ne sont jamais conservées par Comptoir Boréal.</p>

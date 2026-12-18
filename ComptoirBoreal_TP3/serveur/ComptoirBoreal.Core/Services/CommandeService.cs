@@ -167,7 +167,7 @@ namespace ComptoirBoreal.Core.Services
         }
 
         private static string NouveauNumero() =>
-            "CB-" + DateTime.UtcNow.ToString("yyMMdd", CultureInfo.InvariantCulture) + "-"
+            "CB-" + FuseauBoutique.PartieDateNumero(DateTime.UtcNow) + "-"
             + Guid.NewGuid().ToString("N").Substring(0, 6).ToUpperInvariant();
 
         private static string CourrielConfirmation(Client client, Commande c)

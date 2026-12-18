@@ -8,7 +8,7 @@ import { useCommande } from '../hooks/useCommandes';
 import * as commandeService from '../services/commandeService';
 import Icone from '../components/Icone';
 import useTitre from '../hooks/useTitre';
-import { montant, date } from '../utils/format';
+import { montant, dateInstant } from '../utils/format';
 
 export default function ProduitsIndisponibles() {
   const { numero } = useParams();
@@ -56,7 +56,7 @@ export default function ProduitsIndisponibles() {
             </nav>
             <h1>Produits indisponibles dans la commande {c.numero}</h1>
             <Alerte type="avertissement" titre="Votre réponse est attendue sous 24 heures">
-              Sans réponse avant le <strong>{date(c.dateLimiteReponse)}</strong> (24 heures), votre commande sera
+              Sans réponse avant le <strong>{dateInstant(c.dateLimiteReponse)}</strong> (24 heures), votre commande sera
               automatiquement annulée et entièrement remboursée.
             </Alerte>
 
