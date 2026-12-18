@@ -33,3 +33,4 @@ serveur/.vs/
 # Fichiers produits à l'exécution (XML de préparation, retours, courriels simulés)
 serveur/ComptoirBoreal.WebAPI/integration/
 .env
+tests-out/
