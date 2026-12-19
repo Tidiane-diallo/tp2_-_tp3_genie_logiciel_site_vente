@@ -15,16 +15,34 @@ Une connexion Internet est requise au premier lancement (paquets NuGet et npm).
 
 ## 2. Créer et initialiser la base de données
 
-1. Dans SSMS, connectez-vous à votre instance (`.` ou `.\SQLEXPRESS`) et créez une base vide nommée **`ComptoirBorealDB`**.
-2. Ouvrez **`serveur/docs/CreationBaseDeDonnees.sql`**, sélectionnez `ComptoirBorealDB` dans la liste des bases, puis **Exécuter**.
-3. Le script affiche 1 client, 2 adresses, 4 catégories et 8 produits. Il peut être relancé pour remettre la base à zéro.
+La base est créée avec les migrations EF Core, sur **SQL Server LocalDB** (`(localdb)\MSSQLLocalDB`), installé avec la charge
+de travail « Développement ASP.NET et web » de Visual Studio. Aucune base n'est à créer à la main.
 
-> **Autre méthode (EF Core).** Dans Visual Studio, ouvrez *Outils › Gestionnaire de package NuGet › Console*, choisissez
-> `ComptoirBoreal.Infrastructure` comme projet par défaut, puis :
-> `Add-Migration CreationInitiale -StartupProject ComptoirBoreal.WebAPI` et `Update-Database -StartupProject ComptoirBoreal.WebAPI`.
-> Les données de test sont incluses dans le modèle (`DonneesInitiales.cs`). Utilisez **l'une ou l'autre** méthode, pas les deux sur la même base.
+1. Ouvrez **`serveur/ComptoirBoreal.sln`** dans Visual Studio et compilez la solution (*Générer › Générer la solution*).
+2. Ouvrez *Outils › Gestionnaire de package NuGet › Console du Gestionnaire de package*.
+3. Dans la liste **Projet par défaut** de la console, choisissez **`ComptoirBoreal.Infrastructure`**.
+4. Exécutez, dans l'ordre :
 
-**SQL Express :** dans `serveur/ComptoirBoreal.WebAPI/appsettings.json`, remplacez `Server=.` par `Server=.\\SQLEXPRESS` dans `ConnectionStrings › DefaultConnection`.
+   ```powershell
+   Add-Migration CreationInitiale -StartupProject ComptoirBoreal.WebAPI
+   Update-Database -StartupProject ComptoirBoreal.WebAPI
+   ```
+
+   `Add-Migration` génère le dossier `serveur/ComptoirBoreal.Infrastructure/Migrations` à partir du modèle ;
+   `Update-Database` crée la base **`ComptoirBorealDB`** et ses tables.
+5. Les données de démonstration (1 client, 2 adresses, 4 catégories, 8 produits) sont incluses dans le modèle
+   (`DonneesInitiales.cs`) et insérées par la migration.
+
+Pour **remettre la base à zéro** : `Drop-Database -StartupProject ComptoirBoreal.WebAPI`, puis de nouveau `Update-Database …`.
+
+> **Autre instance SQL Server** (`.` ou `.\SQLEXPRESS`) : modifiez la chaîne de connexion **aux deux endroits**, avec la même valeur :
+> `ConnectionStrings › DefaultConnection` dans `serveur/ComptoirBoreal.WebAPI/appsettings.json` (utilisée par l'API) et
+> `ChaineParDefaut` dans `serveur/ComptoirBoreal.Infrastructure/Donnees/ComptoirBorealContext.cs` (utilisée par `Add-Migration` et `Update-Database`).
+> Exemple : `Server=.\SQLEXPRESS;Database=ComptoirBorealDB;Trusted_Connection=True;TrustServerCertificate=True;`.
+
+> **Méthode de secours (script SQL).** Dans SSMS, connectez-vous à `(localdb)\MSSQLLocalDB`, créez une base vide
+> **`ComptoirBorealDB`**, ouvrez `serveur/docs/CreationBaseDeDonnees.sql`, sélectionnez la base, puis **Exécuter**.
+> Utilisez **l'une ou l'autre** méthode, pas les deux sur la même base.
 
 ## 3. Démarrer l'API
 
@@ -39,7 +57,7 @@ En ligne de commande : `cd serveur/ComptoirBoreal.WebAPI` puis `dotnet run --lau
 
 | Clé | Rôle | Valeur fournie |
 |---|---|---|
-| `ConnectionStrings:DefaultConnection` | base SQL Server (authentification Windows) | `Server=.;Database=ComptoirBorealDB;Trusted_Connection=True;` |
+| `ConnectionStrings:DefaultConnection` | base SQL Server (authentification Windows) | `Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=ComptoirBorealDB;Integrated Security=True;TrustServerCertificate=True;` (même valeur que `ChaineParDefaut`) |
 | `AppSettings:Token` | clé de signature JWT (vide en développement : clé générée au démarrage) | `""` |
 | `Integration:DossierPreparation` | XML de préparation transmis à l'entrepôt | `./integration/preparation` |
 | `Integration:DossierRetours` | messages XML renvoyés par le processus (lus toutes les 2 s) | `./integration/retours` |
@@ -52,7 +70,7 @@ Les dossiers `integration/` sont créés sous `serveur/ComptoirBoreal.WebAPI/` a
 
 ## 4. Démarrer le client Web
 
-Gardez l'API en cours d'exécution. Dans un terminal, à la racine du dépôt :
+Gardez l’API en cours d’exécution. Dans un terminal, dans le dossier `ComptoirBoreal_TP3` (celui qui contient `package.json`) :
 
 ```bash
 npm ci          # première fois seulement

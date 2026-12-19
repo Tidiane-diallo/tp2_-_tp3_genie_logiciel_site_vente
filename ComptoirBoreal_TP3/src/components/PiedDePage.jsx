@@ -4,7 +4,7 @@ export default function PiedDePage() {
   return (
     <footer className="pied">
       <div className="conteneur pied__contenu">
-        <span>© 2026 Comptoir Boréal — prototype statique (INF37607, TP2)</span>
+        <span>© 2026 Comptoir Boréal — INF37607, TP3</span>
         <nav className="pied__liens" aria-label="Liens du pied de page">
           <Link to="/catalogue">Catalogue</Link>
           <Link to="/panier">Panier</Link>

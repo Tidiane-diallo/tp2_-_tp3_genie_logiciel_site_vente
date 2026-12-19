@@ -34,3 +34,5 @@ serveur/.vs/
 serveur/ComptoirBoreal.WebAPI/integration/
 .env
 tests-out/
+# Migrations EF : générées par chacun avec Add-Migration (voir GUIDE.md, section 2)
+serveur/ComptoirBoreal.Infrastructure/Migrations/
